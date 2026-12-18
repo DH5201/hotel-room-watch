@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-酒店房态监控引擎
-================
+酒店房态监控引擎（支持多入住日期）
+==================================
 用途：定时抓取日本「予約番」(489ban.net) 酒店预订页的房态，
       与上次快照对比，发现"新增可订房间"时推送到企业微信群机器人。
 
-为什么放本机跑：目标站服务器在日本，本脚本所在沙箱无法直连，
-      但用户自己的电脑可以正常打开该网页，因此引擎部署在用户侧最稳妥。
-
 三种运行模式：
   --probe   探测模式：只打开页面、保存 HTML 和纯文本，不做对比/推送。
-            第一次使用必须先跑这个，把输出发回来用于校准解析规则。
   --once    单次模式：抓一次 -> 对比 -> 有新房间则推送 -> 更新快照。
   (无参数)  循环模式：按 config.json 的 interval_minutes 周期执行 --once。
+
+多日期：config.json 里用 stays 数组列出多组 {checkin, checkout}，
+        程序依次抓取，每组独立存快照，推送时标明入住/离店日期。
+        未配置 stays 时回退到旧的 checkin/checkout 单日期字段。
 
 依赖安装：
   pip install playwright beautifulsoup4 requests
@@ -57,8 +57,18 @@ def load_config():
     return cfg
 
 
-def build_url(cfg):
+def get_stays(cfg):
+    """返回 [(checkin, checkout), ...]；兼容旧的单日期配置。"""
+    stays = cfg.get("stays")
+    if stays:
+        return [(s["checkin"], s["checkout"]) for s in stays]
+    return [(cfg["checkin"], cfg["checkout"])]
+
+
+def build_url(cfg, checkin=None, checkout=None):
     """根据配置拼出搜索 URL。adult/children 等人数参数需按目标站实际字段填写。"""
+    checkin = checkin or cfg["checkin"]
+    checkout = checkout or cfg["checkout"]
     guests = cfg.get("guests", {})
     parts = []
     for key, val in guests.items():
@@ -68,7 +78,7 @@ def build_url(cfg):
             parts.append(f"guests%5B{key}%5D%5Bchildren%5D={val['children']}")
     guest_qs = "&".join(parts)
     return (
-        f"{cfg['base_url']}?checkout={cfg['checkout']}&date={cfg['checkin']}"
+        f"{cfg['base_url']}?checkout={checkout}&date={checkin}"
         f"&roomCount={cfg.get('room_count', 1)}&{guest_qs}"
         f"&meal_condition={cfg.get('meal_condition', 0)}"
         f"&searchTagMode=0&priceMin=0&priceMax=99999999"
@@ -88,7 +98,7 @@ def fetch_page(url, cfg):
             locale=cfg.get("locale", "ja-JP"),
             user_agent=(
                 "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-                "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+                "(HTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
             ),
         )
         page = context.new_page()
@@ -151,28 +161,29 @@ def _date_status(day_div, target_date):
     return True, price, rooms
 
 
-def extract_plans(html, cfg):
+def extract_plans(html, cfg, checkin=None, checkout=None):
     """
     针对「予約番」(489ban) 页面结构的精确解析：
       section.plan-list     = 一个套餐(plan)
         h2.webc_box_head    = 套餐名
         dl.planRoom_XXX     = 该套餐下的一个房型
-          dt span:first     = 房型名
           .weeklyCalendar   = 该房型未来一周逐日房态/价格
         .webc_detail dl     = 预订限制(餐食/支付/宿泊期间等)
     只保留目标入住日(checkin)当天"可订"的房型，供新增对比使用。
     """
     soup = BeautifulSoup(html, "html.parser")
-    target = cfg.get("checkin", "")
+    target = checkin or cfg.get("checkin", "")
+    checkout = checkout or cfg.get("checkout", "")
     plans = []
+    date_missing_logged = False
 
     plan_sections = soup.select(".plan-list")
     if not plan_sections:
         page_text = soup.get_text(" ", strip=True)
         if "プランがございません" in page_text or "ご予約いただけるプランがございません" in page_text:
-            log("目标日期当前无可订方案（页面明示满室/无房，属正常）")
+            log(f"[{target}] 目标日期当前无可订方案（页面明示满室/无房，属正常）")
         else:
-            log("未找到 .plan-list 套餐区块，且页面无非房提示——页面结构可能已变，请复核")
+            log(f"[{target}] 未找到 .plan-list 套餐区块，且页面无非房提示——页面结构可能已变，请复核")
         return plans
 
     for sec in plan_sections:
@@ -198,6 +209,14 @@ def extract_plans(html, cfg):
                 continue
             # 定位目标日期那一格 div.date_YYYY-MM-DD
             day_div = cal.select_one(f"div.date_{target}")
+            if day_div is None and not date_missing_logged:
+                # 目标日期不在页面日历范围内（如日期太远）——必须显式提示，
+                # 否则会被误当成"没房"，导致长期漏报。
+                cal_dates = sorted({c.split("date_", 1)[1] for d in cal.select("[class*=date_]") for c in d.get("class", []) if c.startswith("date_")})
+                rng = f"{cal_dates[0]} ~ {cal_dates[-1]}" if cal_dates else "空"
+                log(f"[{target}] 警告：目标日期不在页面日历范围内（日历可见 {rng}），无法判断房态，请确认该日期是否开放预订")
+                date_missing_logged = True
+                continue
             bookable, price, rooms = _date_status(day_div, target)
 
             full_name = f"{plan_name} ｜ {room_name}" if plan_name else room_name
@@ -214,6 +233,7 @@ def extract_plans(html, cfg):
                 "restrictions": restrictions,
                 "rooms": rooms,
                 "date": target,
+                "checkout": checkout,
                 "raw": raw,
             })
 
@@ -255,9 +275,16 @@ def push_wecom(new_items, cfg):
         log("未配置有效的企业微信 Webhook，跳过推送（消息已在日志中打印）")
         return False
 
+    stays = get_stays(cfg)
+    if len(stays) > 1:
+        date_summary = "　|　".join(f"{a}→{b}" for a, b in stays)
+        header = f"> 监控入住日：{date_summary}"
+    else:
+        header = f"> 入住 **{cfg['checkin']}** → 离店 **{cfg['checkout']}**"
+
     lines = [
         f"## 🏨 {cfg['hotel_name']} · 发现新增可订房间",
-        f"> 入住 **{cfg['checkin']}** → 离店 **{cfg['checkout']}**　|　人数：{cfg.get('guest_desc','')}",
+        f"{header}　|　人数：{cfg.get('guest_desc','')}",
         "",
     ]
     for it in new_items:
@@ -265,8 +292,8 @@ def push_wecom(new_items, cfg):
         restr = "、".join(it["restrictions"]) if it["restrictions"] else "无特殊限制"
         rooms_txt = f"（剩{it['rooms']}室）" if it.get("rooms") else ""
         lines += [
+            f"**入住日期**：{it.get('date', cfg['checkin'])} → {it.get('checkout', cfg['checkout'])}",
             f"**房型/套餐**：{it['name']}",
-            f"**入住日期**：{it.get('date', cfg['checkin'])} → {cfg['checkout']}",
             f"**价格**：<font color=\"warning\">{price_txt}/人{rooms_txt}</font>",
             f"**预订限制**：{restr}",
             f"**状态**：<font color=\"info\">可订（新出现）</font>",
@@ -288,7 +315,8 @@ def push_wecom(new_items, cfg):
 # 主流程
 # ---------------------------------------------------------------------------
 def run_probe(cfg):
-    url = build_url(cfg)
+    checkin, checkout = get_stays(cfg)[0]
+    url = build_url(cfg, checkin, checkout)
     html = fetch_page(url, cfg)
     text = html_to_text(html)
     PROBE_HTML.write_text(html, encoding="utf-8")
@@ -296,8 +324,8 @@ def run_probe(cfg):
     log(f"探测完成：HTML {len(html)} 字节，纯文本 {len(text)} 字节")
     log(f"已保存：{PROBE_HTML}")
     log(f"已保存：{PROBE_TEXT}")
-    plans = extract_plans(html, cfg)
-    log(f"初步解析出 {len(plans)} 个候选房态：")
+    plans = extract_plans(html, cfg, checkin, checkout)
+    log(f"[{checkin}→{checkout}] 初步解析出 {len(plans)} 个候选房态：")
     for p in plans[:30]:
         log(f"  - [{p['status']}] {p['name']} | ¥{p['price']}")
     print("\n===== 页面纯文本（前 4000 字）=====")
@@ -305,10 +333,8 @@ def run_probe(cfg):
 
 
 def run_once(cfg):
-    url = build_url(cfg)
-    html = fetch_page(url, cfg)
-    plans = extract_plans(html, cfg)
-    log(f"本次解析房态 {len(plans)} 条")
+    stays = get_stays(cfg)
+    log(f"本轮监控 {len(stays)} 个入住日期：{', '.join(a + '→' + b for a, b in stays)}")
 
     state = {}
     if STATE_PATH.exists():
@@ -316,21 +342,42 @@ def run_once(cfg):
             state = json.loads(STATE_PATH.read_text(encoding="utf-8"))
         except Exception:
             state = {}
+    saved_stays = state.get("stays", {})
+    legacy_rooms = state.get("rooms", {})  # 兼容旧单日期快照
 
-    new_items, cur_keys = find_new(plans, state.get("rooms", {}), cfg)
-    if new_items:
-        log(f"发现 {len(new_items)} 个新增可订房间，准备推送")
-        push_wecom(new_items, cfg)
+    all_new = []
+    new_state = {"updated_at": datetime.now().isoformat(), "stays": {}}
+
+    for checkin, checkout in stays:
+        url = build_url(cfg, checkin, checkout)
+        html = fetch_page(url, cfg)
+        plans = extract_plans(html, cfg, checkin, checkout)
+        log(f"[{checkin}→{checkout}] 本次解析房态 {len(plans)} 条")
+
+        prev_rooms = saved_stays.get(checkin, {}).get("rooms", {})
+        if not saved_stays and checkin == cfg.get("checkin") and legacy_rooms:
+            prev_rooms = legacy_rooms
+
+        new_items, cur_keys = find_new(plans, prev_rooms, cfg)
+        for it in new_items:
+            it["date"] = checkin
+            it["checkout"] = checkout
+        all_new.extend(new_items)
+
+        new_state["stays"][checkin] = {
+            "checkout": checkout,
+            "rooms": {
+                p["name"]: {"status": p["status"], "price": p["price"], "seen_at": datetime.now().isoformat()}
+                for p in plans
+            },
+        }
+
+    if all_new:
+        log(f"发现 {len(all_new)} 个新增可订房间，准备推送")
+        push_wecom(all_new, cfg)
     else:
         log("无新增可订房间")
 
-    new_state = {
-        "updated_at": datetime.now().isoformat(),
-        "rooms": {
-            p["name"]: {"status": p["status"], "price": p["price"], "seen_at": datetime.now().isoformat()}
-            for p in plans
-        },
-    }
     STATE_PATH.write_text(json.dumps(new_state, ensure_ascii=False, indent=2), encoding="utf-8")
     log("快照已更新")
 
