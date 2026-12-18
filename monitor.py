@@ -269,72 +269,38 @@ def find_new(plans, prev_state, cfg):
 # ---------------------------------------------------------------------------
 # 推送：企业微信群机器人 Webhook
 # ---------------------------------------------------------------------------
-def _short(text, limit=42):
-    """截短过长的房型名，避免单条消息超长。"""
-    text = text or ""
-    return text if len(text) <= limit else text[:limit] + "…"
-
-
-def _byte_len(s):
-    return len(s.encode("utf-8"))
-
-
 def push_wecom(new_items, cfg):
     webhook = cfg.get("wecom_webhook", "")
     if not webhook or "KEY" in webhook:
         log("未配置有效的企业微信 Webhook，跳过推送（消息已在日志中打印）")
         return False
 
-    stays = get_stays(cfg)
-    if len(stays) > 1:
-        date_summary = "　|　".join(f"{a}→{b}" for a, b in stays)
-        header = f"> 监控入住日：{date_summary}"
-    else:
-        header = f"> 入住 **{cfg['checkin']}** → 离店 **{cfg['checkout']}**"
-
-    def item_line(it):
-        price_txt = f"¥{it['price']:,}" if it["price"] else "价格见页面"
-        rooms_txt = f"（剩{it['rooms']}室）" if it.get("rooms") else ""
-        date = it.get("date", cfg["checkin"])
-        checkout = it.get("checkout", cfg["checkout"])
-        restr = "、".join(it["restrictions"]) if it["restrictions"] else "无特殊限制"
-        return (
-            f"- **{date}→{checkout}**　<font color=\"warning\">{price_txt}/人{rooms_txt}</font>\n"
-            f"  {_short(it['name'])}\n"
-            f"  限制：{_short(restr, 30)}"
-        )
-
-    # 企微 markdown 内容上限 4096 字节，按字节分批，留足安全余量
-    MAX_BYTES = 3600
-    batches = []
-    cur_lines = [
-        f"## 🏨 {cfg['hotel_name']} · 发现新增可订房间",
-        f"{header}　|　人数：{cfg.get('guest_desc','')}",
-        "",
-    ]
+    # 只汇报"哪天有房"，按入住日期分组汇总，不再逐条列出房型/限制
+    groups = {}
     for it in new_items:
-        line = item_line(it)
-        if _byte_len("\n".join(cur_lines)) + _byte_len(line) + 20 > MAX_BYTES:
-            batches.append(cur_lines)
-            cur_lines = [f"## 🏨 {cfg['hotel_name']} · 新增房间（续）", ""]
-        cur_lines.append(line)
-    batches.append(cur_lines)
-    for i, b in enumerate(batches):
-        b.append(f"\n共 {len(new_items)} 个新增可订房型" + (f"，第 {i+1}/{len(batches)} 条" if len(batches) > 1 else "") + "，请尽快预订。")
+        d = it.get("date", cfg["checkin"])
+        c = it.get("checkout", cfg["checkout"])
+        g = groups.setdefault((d, c), {"count": 0, "min_price": None})
+        g["count"] += 1
+        p = it.get("price")
+        if p and (g["min_price"] is None or p < g["min_price"]):
+            g["min_price"] = p
 
-    ok = True
-    for i, b in enumerate(batches):
-        content = "\n".join(b)
-        payload = {"msgtype": "markdown", "markdown": {"content": content}}
-        try:
-            r = requests.post(webhook, json=payload, timeout=15)
-            log(f"企业微信推送[{i+1}/{len(batches)}] 返回：{r.status_code} {r.text[:160]}")
-            if not (r.status_code == 200 and '"errcode":0' in r.text.replace(" ", "")):
-                ok = False
-        except Exception as e:
-            log(f"企业微信推送失败[{i+1}/{len(batches)}]：{e}")
-            ok = False
-    return ok
+    lines = [f"## 🏨 {cfg['hotel_name']} · 有房提醒", ""]
+    for (d, c), g in groups.items():
+        price_txt = f"，最低 ¥{g['min_price']:,}/人" if g["min_price"] else ""
+        lines.append(f"✅ 入住 **{d}** → 离店 **{c}**：有房（新增 {g['count']} 个房型{price_txt}）")
+    lines += ["", "请尽快查看预订。"]
+
+    content = "\n".join(lines)
+    payload = {"msgtype": "markdown", "markdown": {"content": content}}
+    try:
+        r = requests.post(webhook, json=payload, timeout=15)
+        log(f"企业微信推送返回：{r.status_code} {r.text[:160]}")
+        return r.status_code == 200 and '"errcode":0' in r.text.replace(" ", "")
+    except Exception as e:
+        log(f"企业微信推送失败：{e}")
+        return False
 
 
 # ---------------------------------------------------------------------------
