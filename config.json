@@ -1,0 +1,28 @@
+{
+  "hotel_name": "定山溪翠山亭酒店（定山渓第一寶亭留 翠山亭）",
+  "base_url": "https://reserve.489ban.net/client/jyozankei/0/plan/search",
+  "checkin": "2026-12-25",
+  "checkout": "2026-12-26",
+  "room_count": 1,
+  "guest_desc": "成人2名 / 1间",
+  "locale": "ja-JP",
+  "guests": {
+    "39657": {
+      "adult": 2
+    },
+    "39658": {
+      "adult": 0
+    },
+    "39659": {
+      "children": 0
+    }
+  },
+  "meal_condition": 0,
+  "watch_room_types": [],
+  "wecom_webhook": "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=082806e5-b253-4595-b62b-f32f463e8466",
+  "interval_minutes": 30,
+  "page_timeout_ms": 60000,
+  "wait_ms": 6000,
+  "card_selectors": [],
+  "click_selectors_before_read": []
+}
