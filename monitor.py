@@ -93,10 +93,16 @@ def load_config():
         with open(CONFIG_PATH, "r", encoding="utf-8") as f:
             cfg = json.load(f)
         source = "本地"
-        # GitHub 版：webhook 可用环境变量覆盖（存 Secrets，避免明文进仓库）
-        env_webhook = os.environ.get("WECOM_WEBHOOK", "").strip()
-        if env_webhook:
-            cfg["wecom_webhook"] = env_webhook
+
+    # webhook 统一从环境变量读取（GitHub Secrets / 本地环境变量），彻底不落明文。
+    # 无论配置来自云端还是本地，只要环境变量存在，就覆盖所有酒店的 webhook。
+    env_webhook = os.environ.get("WECOM_WEBHOOK", "").strip()
+    if env_webhook:
+        cfg["wecom_webhook"] = env_webhook
+        for h in cfg.get("hotels", []) if isinstance(cfg.get("hotels"), list) else []:
+            if isinstance(h, dict):
+                h["wecom_webhook"] = env_webhook
+        log("webhook 已从环境变量载入（Secret）")
     nh = len(cfg.get("hotels", [])) if isinstance(cfg.get("hotels", []), list) else 1
     log(f"配置来源：{source}（{nh} 家酒店）")
     return cfg
