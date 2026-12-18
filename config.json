@@ -1,8 +1,13 @@
 {
   "hotel_name": "定山溪翠山亭酒店（定山渓第一寶亭留 翠山亭）",
   "base_url": "https://reserve.489ban.net/client/jyozankei/0/plan/search",
-  "checkin": "2026-12-25",
-  "checkout": "2026-12-26",
+  "checkin": "2027-01-05",
+  "checkout": "2027-01-06",
+  "stays": [
+    { "checkin": "2027-01-05", "checkout": "2027-01-06" },
+    { "checkin": "2027-01-06", "checkout": "2027-01-07" },
+    { "checkin": "2027-01-08", "checkout": "2027-01-09" }
+  ],
   "room_count": 1,
   "guest_desc": "成人2名 / 1间",
   "locale": "ja-JP",
