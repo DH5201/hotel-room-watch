@@ -1,0 +1,59 @@
+name: 翠山亭房态监控
+
+# 每 15 分钟检查一次 12/25 房态；也支持在 Actions 页面手动点 "Run workflow" 测试
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+# 需要写权限：把 state.json 快照提交回仓库，实现跨运行持久化
+permissions:
+  contents: write
+
+concurrency:
+  group: hotel-monitor
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: 拉取仓库（含上次快照 state.json）
+        uses: actions/checkout@v4
+
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 缓存 Playwright 浏览器（节省免费额度）
+        id: cache-pw
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-v1
+
+      - name: 安装依赖与浏览器
+        run: |
+          python -m pip install --upgrade pip
+          pip install playwright beautifulsoup4 requests
+          if [ "${{ steps.cache-pw.outputs.cache-hit }}" != "true" ]; then
+            python -m playwright install --with-deps chromium
+          else
+            python -m playwright install-deps chromium
+          fi
+
+      - name: 抓取房态并检查新增
+        # webhook 写在私有仓库的 config.json 里，仅仓库所有者可见，不走 Secret
+        run: python monitor.py --once
+
+      - name: 保存快照回仓库（供下次对比）
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -f state.json monitor.log
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update room state [skip ci]"
+            git push
+          fi
