@@ -24,7 +24,7 @@
   },
   "meal_condition": 0,
   "watch_room_types": [],
-  "wecom_webhook": "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=082806e5-b253-4595-b62b-f32f463e8466",
+  "wecom_webhook": "",
   "interval_minutes": 30,
   "page_timeout_ms": 60000,
   "wait_ms": 6000,
