@@ -230,3 +230,29 @@
 [2026-12-18 13:41:25] [札幌索拉利亚西铁酒店] 2026-12-26→2026-12-27 本次解析房态 0 条
 [2026-12-18 13:41:25] 无新增可订房间
 [2026-12-18 13:41:25] 快照已更新
+[2026-12-18 14:30:03] webhook 已从环境变量载入（Secret）
+[2026-12-18 14:30:03] 配置来源：云端（3 家酒店）
+[2026-12-18 14:30:03] 本轮共 3 家酒店：定山溪翠山亭酒店（定山渓第一寶亭留 翠山亭）, The Blossom 博多 Premier, 札幌索拉利亚西铁酒店
+[2026-12-18 14:30:03] [定山溪翠山亭酒店（定山渓第一寶亭留 翠山亭）] 监控 3 个入住日期
+[2026-12-18 14:30:03] 打开页面：https://reserve.489ban.net/client/jyozankei/0/plan/search?checkout=2027-01-06&date=2027-01-05&roomCount=1&guests%5B39657%5D%5Badult%5D=2&guests%5B39658%5D%5Badult%5D=0&guests%5B39659%5D%5Bchildren%5D=0&meal_condition=0&searchTagMode=0&priceMin=0&priceMax=99999999
+[2026-12-18 14:30:18] [2027-01-05] 目标日期当前无可订方案（页面明示满室/无房，属正常）
+[2026-12-18 14:30:18] [定山溪翠山亭酒店（定山渓第一寶亭留 翠山亭）] 2027-01-05→2027-01-06 本次解析房态 0 条
+[2026-12-18 14:30:18] 打开页面：https://reserve.489ban.net/client/jyozankei/0/plan/search?checkout=2027-01-07&date=2027-01-06&roomCount=1&guests%5B39657%5D%5Badult%5D=2&guests%5B39658%5D%5Badult%5D=0&guests%5B39659%5D%5Bchildren%5D=0&meal_condition=0&searchTagMode=0&priceMin=0&priceMax=99999999
+[2026-12-18 14:30:29] [2027-01-06] 目标日期当前无可订方案（页面明示满室/无房，属正常）
+[2026-12-18 14:30:29] [定山溪翠山亭酒店（定山渓第一寶亭留 翠山亭）] 2027-01-06→2027-01-07 本次解析房态 0 条
+[2026-12-18 14:30:29] 打开页面：https://reserve.489ban.net/client/jyozankei/0/plan/search?checkout=2027-01-09&date=2027-01-08&roomCount=1&guests%5B39657%5D%5Badult%5D=2&guests%5B39658%5D%5Badult%5D=0&guests%5B39659%5D%5Bchildren%5D=0&meal_condition=0&searchTagMode=0&priceMin=0&priceMax=99999999
+[2026-12-18 14:30:46] [2027-01-08] 目标日期当前无可订方案（页面明示满室/无房，属正常）
+[2026-12-18 14:30:46] [定山溪翠山亭酒店（定山渓第一寶亭留 翠山亭）] 2027-01-08→2027-01-09 本次解析房态 0 条
+[2026-12-18 14:30:46] [The Blossom 博多 Premier] 监控 2 个入住日期
+[2026-12-18 14:30:47] 打开页面：https://go-jrhotel-m.reservation.jp/ja/hotels/blossom-hakatapremier/rooms?checkin_date=20261225&checkout_date=20261226&adults=2&child1=0&child2=0&child3=0&child4=0&child5=0&children=0&rooms=1&dayuseFlg=0&sort=1&dateUndecidedFlg=0?checkout=2026-12-26&date=2026-12-25&roomCount=1&guests%5B39657%5D%5Badult%5D=2&guests%5B39658%5D%5Badult%5D=0&guests%5B39659%5D%5Bchildren%5D=0&meal_condition=0&searchTagMode=0&priceMin=0&priceMax=99999999
+[2026-12-18 14:30:58] [2026-12-25] 未找到 .plan-list 套餐区块，且页面无非房提示——页面结构可能已变，请复核
+[2026-12-18 14:30:58] [The Blossom 博多 Premier] 2026-12-25→2026-12-26 本次解析房态 0 条
+[2026-12-18 14:30:58] 打开页面：https://go-jrhotel-m.reservation.jp/ja/hotels/blossom-hakatapremier/rooms?checkin_date=20261225&checkout_date=20261226&adults=2&child1=0&child2=0&child3=0&child4=0&child5=0&children=0&rooms=1&dayuseFlg=0&sort=1&dateUndecidedFlg=0?checkout=2026-12-28&date=2026-12-27&roomCount=1&guests%5B39657%5D%5Badult%5D=2&guests%5B39658%5D%5Badult%5D=0&guests%5B39659%5D%5Bchildren%5D=0&meal_condition=0&searchTagMode=0&priceMin=0&priceMax=99999999
+[2026-12-18 14:31:09] [2026-12-27] 未找到 .plan-list 套餐区块，且页面无非房提示——页面结构可能已变，请复核
+[2026-12-18 14:31:09] [The Blossom 博多 Premier] 2026-12-27→2026-12-28 本次解析房态 0 条
+[2026-12-18 14:31:09] [札幌索拉利亚西铁酒店] 监控 1 个入住日期
+[2026-12-18 14:31:09] 打开页面：https://booking.nnr-h.com/booking/result?code=8e3e619925d2b021633ae7973fbc3163&checkin=2026%2F12%2F26&checkout=2026%2F12%2F27&type=rooms&is_day_use=false&_gl=1%2Avaj2sh%2A_ga%2ANzU4ODY4OTM4LjE3OTc1ODgxMDM.%2A_ga_6VFVSFG03G%2AczE3OTc1ODgxMDIkbzEkZzAkdDE3OTc1ODgxMDgkajU0JGwwJGgw&order=recommended&is_including_occupied=false&rooms=%5B%7B%22adults%22%3A2%2C%22children%22%3A0%7D%5D&tripla_booking_widget_open=search&mcp_currency=CNY?checkout=2026-12-27&date=2026-12-26&roomCount=1&guests%5B39657%5D%5Badult%5D=2&guests%5B39658%5D%5Badult%5D=0&guests%5B39659%5D%5Bchildren%5D=0&meal_condition=0&searchTagMode=0&priceMin=0&priceMax=99999999
+[2026-12-18 14:31:32] [2026-12-26] 未找到 .plan-list 套餐区块，且页面无非房提示——页面结构可能已变，请复核
+[2026-12-18 14:31:32] [札幌索拉利亚西铁酒店] 2026-12-26→2026-12-27 本次解析房态 0 条
+[2026-12-18 14:31:32] 无新增可订房间
+[2026-12-18 14:31:32] 快照已更新
