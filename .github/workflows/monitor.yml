@@ -40,11 +40,12 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install playwright beautifulsoup4 requests
-          if [ "${{ steps.cache-pw.outputs.cache-hit }}" != "true" ]; then
-            python -m playwright install --with-deps chromium
-          else
-            python -m playwright install-deps chromium
-          fi
+          # 关键：必须无条件确保浏览器与当前 playwright 版本匹配。
+          # 缓存命中只代表目录存在，不代表版本匹配；若 pip 装了新版 playwright，
+          # 旧缓存浏览器会导致 chromium.launch() 直接崩溃（exit 1）。
+          # playwright install 在版本匹配时会自动跳过下载，不浪费额度。
+          python -m playwright install chromium
+          python -m playwright install-deps chromium
 
       - name: 抓取房态并检查新增
         # webhook 存在仓库 Secret 里，运行时注入环境变量，仓库内不留明文
