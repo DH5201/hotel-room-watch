@@ -445,30 +445,38 @@ def run_once(cfg):
         prev_by_date = saved_hotels.get(hid, {})
         cur_by_date = {}
         for checkin, checkout in stays:
-            url = build_url(hotel, checkin, checkout)
-            html = fetch_page(url, hotel)
-            plans = extract_plans(html, hotel, checkin, checkout)
-            log(f"[{hotel.get('hotel_name', hid)}] {checkin}→{checkout} 本次解析房态 {len(plans)} 条")
+            # 单个日期抓取失败不能拖垮整轮：记录异常并跳过该日期，保留上次快照
+            try:
+                url = build_url(hotel, checkin, checkout)
+                html = fetch_page(url, hotel)
+                plans = extract_plans(html, hotel, checkin, checkout)
+                log(f"[{hotel.get('hotel_name', hid)}] {checkin}→{checkout} 本次解析房态 {len(plans)} 条")
 
-            prev_rooms = prev_by_date.get(checkin, {}).get("rooms", {})
-            if hid == "default" and checkin == "__legacy__":
-                prev_rooms = prev_by_date.get("__legacy__", {}).get("rooms", {})
-            new_items, cur_keys = find_new(plans, prev_rooms, hotel)
-            for it in new_items:
-                it["date"] = checkin
-                it["checkout"] = checkout
-                it["_hotel_name"] = hotel.get("hotel_name", hid)
-                it["_webhook"] = hotel.get("wecom_webhook", "")
-            all_new.extend(new_items)
+                prev_rooms = prev_by_date.get(checkin, {}).get("rooms", {})
+                if hid == "default" and checkin == "__legacy__":
+                    prev_rooms = prev_by_date.get("__legacy__", {}).get("rooms", {})
+                new_items, cur_keys = find_new(plans, prev_rooms, hotel)
+                for it in new_items:
+                    it["date"] = checkin
+                    it["checkout"] = checkout
+                    it["_hotel_name"] = hotel.get("hotel_name", hid)
+                    it["_webhook"] = hotel.get("wecom_webhook", "")
+                all_new.extend(new_items)
 
-            cur_by_date[checkin] = {
-                "checkout": checkout,
-                "rooms": {
-                    p["name"]: {"status": p["status"], "price": p["price"], "seen_at": datetime.now().isoformat()}
-                    for p in plans
-                },
-            }
-        new_state["hotels"][hid] = cur_by_date
+                cur_by_date[checkin] = {
+                    "checkout": checkout,
+                    "rooms": {
+                        p["name"]: {"status": p["status"], "price": p["price"], "seen_at": datetime.now().isoformat()}
+                        for p in plans
+                    },
+                }
+            except Exception as e:
+                log(f"[{hotel.get('hotel_name', hid)}] {checkin}→{checkout} 抓取异常（已跳过该日期）：{type(e).__name__}: {e}")
+                # 失败日期沿用上次快照，避免误判为"全部满室"导致下次重复推送
+                if checkin in prev_by_date:
+                    cur_by_date[checkin] = prev_by_date[checkin]
+        if cur_by_date:
+            new_state["hotels"][hid] = cur_by_date
 
     if all_new:
         log(f"发现 {len(all_new)} 个新增可订房间，准备推送")
