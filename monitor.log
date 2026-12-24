@@ -2217,3 +2217,25 @@
 [2026-12-24 22:38:03] [Y酒店-旭川站前] 2027-02-07→2027-02-08 本次解析房态 0 条
 [2026-12-24 22:38:03] 无新增可订房间
 [2026-12-24 22:38:03] 快照已更新
+[2026-12-24 23:23:38] webhook 已从环境变量载入（Secret）
+[2026-12-24 23:23:38] 配置来源：云端（2 家酒店）
+[2026-12-24 23:23:38] 本轮共 2 家酒店：定山溪翠山亭酒店（定山渓第一寶亭留 翠山亭）, Y酒店-旭川站前
+[2026-12-24 23:23:38] [定山溪翠山亭酒店（定山渓第一寶亭留 翠山亭）] 监控 3 个入住日期
+[2026-12-24 23:23:38] 打开页面：https://reserve.489ban.net/client/jyozankei/0/plan/search?checkout=2027-01-06&date=2027-01-05&roomCount=1&guests%5B39657%5D%5Badult%5D=2&guests%5B39658%5D%5Badult%5D=0&guests%5B39659%5D%5Bchildren%5D=0&meal_condition=0&searchTagMode=0&priceMin=0&priceMax=99999999
+[2026-12-24 23:23:50] [2027-01-05] 目标日期当前无可订方案（页面明示满室/无房，属正常）
+[2026-12-24 23:23:50] [定山溪翠山亭酒店（定山渓第一寶亭留 翠山亭）] 2027-01-05→2027-01-06 本次解析房态 0 条
+[2026-12-24 23:23:50] 打开页面：https://reserve.489ban.net/client/jyozankei/0/plan/search?checkout=2027-01-07&date=2027-01-06&roomCount=1&guests%5B39657%5D%5Badult%5D=2&guests%5B39658%5D%5Badult%5D=0&guests%5B39659%5D%5Bchildren%5D=0&meal_condition=0&searchTagMode=0&priceMin=0&priceMax=99999999
+[2026-12-24 23:24:08] [2027-01-06] 目标日期当前无可订方案（页面明示满室/无房，属正常）
+[2026-12-24 23:24:08] [定山溪翠山亭酒店（定山渓第一寶亭留 翠山亭）] 2027-01-06→2027-01-07 本次解析房态 0 条
+[2026-12-24 23:24:09] 打开页面：https://reserve.489ban.net/client/jyozankei/0/plan/search?checkout=2027-01-25&date=2027-01-24&roomCount=1&guests%5B39657%5D%5Badult%5D=2&guests%5B39658%5D%5Badult%5D=0&guests%5B39659%5D%5Bchildren%5D=0&meal_condition=0&searchTagMode=0&priceMin=0&priceMax=99999999
+[2026-12-24 23:24:21] [2027-01-24] 目标日期当前无可订方案（页面明示满室/无房，属正常）
+[2026-12-24 23:24:21] [定山溪翠山亭酒店（定山渓第一寶亭留 翠山亭）] 2027-01-24→2027-01-25 本次解析房态 0 条
+[2026-12-24 23:24:21] [Y酒店-旭川站前] 监控 2 个入住日期
+[2026-12-24 23:24:21] 打开页面：https://www.hpdsp.net/yshotel-asahikawa/hw/hwp3100/hww3101.do?yadNo=367376&dspn=gNNfyMuJI35LfLX_a_RbCTaVPqR8Ecgd0S5NIrRIKTVL0urRh7P-PWZpOEVAlexxxSYJiJutD4idLABW_xkUfQ&screenId=HWW3101&processId=&adultNum=2&child1Num=&child2Num=&child3Num=&child4Num=&child5Num=&roomCrack=200000&stayYear=2027&stayMonth=2&stayDay=6&dateUndecided=0&stayCount=1&pageNum=1&roomSingle=1&roomTwin=1&roomCount=1
+[2026-12-24 23:24:29] [2027-02-06] 目标日期当前无可订方案（页面明示无房/暂停预约，属正常）
+[2026-12-24 23:24:29] [Y酒店-旭川站前] 2027-02-06→2027-02-07 本次解析房态 0 条
+[2026-12-24 23:24:30] 打开页面：https://www.hpdsp.net/yshotel-asahikawa/hw/hwp3100/hww3101.do?yadNo=367376&dspn=gNNfyMuJI35LfLX_a_RbCTaVPqR8Ecgd0S5NIrRIKTVL0urRh7P-PWZpOEVAlexxxSYJiJutD4idLABW_xkUfQ&screenId=HWW3101&processId=&adultNum=2&child1Num=&child2Num=&child3Num=&child4Num=&child5Num=&roomCrack=200000&stayYear=2027&stayMonth=2&stayDay=7&dateUndecided=0&stayCount=1&pageNum=1&roomSingle=1&roomTwin=1&roomCount=1
+[2026-12-24 23:24:38] [2027-02-07] 目标日期当前无可订方案（页面明示无房/暂停预约，属正常）
+[2026-12-24 23:24:38] [Y酒店-旭川站前] 2027-02-07→2027-02-08 本次解析房态 0 条
+[2026-12-24 23:24:38] 无新增可订房间
+[2026-12-24 23:24:38] 快照已更新
