@@ -40,6 +40,7 @@ import sys
 import time
 from datetime import datetime
 from pathlib import Path
+from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 
 import requests
 from bs4 import BeautifulSoup
@@ -142,10 +143,63 @@ def hotel_id(hotel):
     return str(hotel.get("id") or hotel.get("hotel_name") or "default")
 
 
+def detect_provider(cfg):
+    """按预订系统域名自动识别参数与解析规则；也可用 cfg['provider'] 显式覆盖。"""
+    explicit = str(cfg.get("provider", "")).strip().lower()
+    if explicit:
+        return explicit
+    base = str(cfg.get("base_url", ""))
+    if "hpdsp.net" in base:
+        return "hpdsp"
+    return "489ban"
+
+
+def _build_hpdsp_url(cfg, checkin, checkout):
+    """hpdsp.net（如ワイズホテル旭川駅前）使用 stayYear/stayMonth/stayDay 等参数。"""
+    parts = urlsplit(cfg["base_url"])
+    params = dict(parse_qsl(parts.query, keep_blank_values=True))
+    guests = cfg.get("guests", {})
+    adult = 0
+    children = 0
+    for val in guests.values() if isinstance(guests, dict) else []:
+        if not isinstance(val, dict):
+            continue
+        adult += int(val.get("adult", 0) or 0)
+        children += int(val.get("children", 0) or 0)
+    year, month, day = [int(x) for x in checkin.split("-")]
+    nights = (datetime.strptime(checkout, "%Y-%m-%d") - datetime.strptime(checkin, "%Y-%m-%d")).days
+    params.update({
+        "screenId": "HWW3101",
+        "processId": "",
+        "adultNum": str(adult),
+        "child1Num": str(children) if children > 0 else "",
+        "child2Num": "",
+        "child3Num": "",
+        "child4Num": "",
+        "child5Num": "",
+        "roomCrack": "200000",
+        "stayYear": str(year),
+        "stayMonth": str(month),
+        "stayDay": str(day),
+        "dateUndecided": "0",
+        "stayCount": str(nights),
+        "pageNum": "1",
+        "roomSingle": "1",
+        "roomTwin": "1",
+        "roomCount": str(cfg.get("room_count", 1)),
+    })
+    # 避免配置里残留 489ban 参数干扰新系统。
+    for key in ["checkout", "date", "meal_condition", "searchTagMode", "priceMin", "priceMax"]:
+        params.pop(key, None)
+    return urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(params), ""))
+
+
 def build_url(cfg, checkin=None, checkout=None):
-    """根据配置拼出搜索 URL。adult/children 等人数参数需按目标站实际字段填写。"""
+    """根据预订系统自动拼出搜索 URL。"""
     checkin = checkin or cfg["checkin"]
     checkout = checkout or cfg["checkout"]
+    if detect_provider(cfg) == "hpdsp":
+        return _build_hpdsp_url(cfg, checkin, checkout)
     guests = cfg.get("guests", {})
     parts = []
     for key, val in guests.items():
@@ -235,11 +289,76 @@ def _date_status(day_div, target_date):
     return True, price, rooms
 
 
+def extract_plans_hpdsp(html, cfg, checkin=None, checkout=None):
+    """解析 hpdsp.net 方案列表：.plan_list=方案卡，.plan_list-detail_link=可订房型。"""
+    soup = BeautifulSoup(html, "html.parser")
+    target = checkin or cfg.get("checkin", "")
+    checkout = checkout or cfg.get("checkout", "")
+    plans = []
+    page_text = soup.get_text(" ", strip=True)
+    no_plan_words = [
+        "設定された条件でご利用できるプランがないか、予約受付を停止中",
+        "ご利用できるプランがないか、予約受付を停止中",
+        "プランがございません",
+    ]
+    if soup.select_one(".plan_list-not_founded") or any(w in page_text for w in no_plan_words):
+        log(f"[{target}] 目标日期当前无可订方案（页面明示无房/暂停预约，属正常）")
+        return plans
+
+    cards = soup.select(".plan_list")
+    if not cards:
+        log(f"[{target}] 未找到 hpdsp .plan_list 方案卡片，且页面无非房提示——页面结构可能已变，请复核")
+        return plans
+
+    for card in cards:
+        head = card.select_one(".plan_list-head")
+        title = card.select_one(".plan_list-title")
+        plan_name = head.get_text(" ", strip=True) if head else ""
+        title_text = title.get_text(" ", strip=True) if title else ""
+        links = card.select(".plan_list-detail_link")
+        prices = card.select(".plan_list-price")
+        for idx, link in enumerate(links):
+            link_text = link.get_text(" ", strip=True)
+            # 链接文本形如「ツイン ★ツインルーム... 大人１名 ...」；截到人数前作为房型名。
+            room_name = re.split(r"大人\s*[０-９0-9]+\s*名", link_text)[0].strip()
+            if not room_name:
+                room_name = title_text
+            price_node = prices[idx] if idx < len(prices) else (prices[0] if prices else None)
+            price_text = price_node.get_text(" ", strip=True) if price_node else link_text
+            price = None
+            m = re.search(r"大人\s*[０-９0-9]+\s*名.*?[¥￥]\s*([0-9][0-9,]*)", price_text)
+            if not m:
+                m = re.search(r"[¥￥]\s*([0-9][0-9,]*)", price_text)
+            if m:
+                price = int(m.group(1).replace(",", ""))
+            rooms_m = re.search(r"あと\s*([0-9]+)\s*部屋", price_text)
+            rooms = int(rooms_m.group(1)) if rooms_m else None
+            bookable = bool(link.get("href")) and "予約へ進む" in card.get_text(" ", strip=True)
+            full_name = f"{plan_name} ｜ {room_name}" if plan_name else room_name
+            raw_bits = [full_name]
+            if rooms is not None:
+                raw_bits.append(f"剩{rooms}室")
+            raw = " | ".join(raw_bits)
+            plans.append({
+                "name": full_name,
+                "price": price,
+                "status": "可订" if bookable else "满室/不可订",
+                "restrictions": [],
+                "rooms": rooms,
+                "date": target,
+                "checkout": checkout,
+                "raw": raw,
+            })
+    return plans
+
+
 def extract_plans(html, cfg, checkin=None, checkout=None):
     """
-    section.plan-list=套餐 / h2.webc_box_head=套餐名 / dl.planRoom_*=房型 /
-    .weeklyCalendar=逐日房态 / .webc_detail dl=预订限制。只保留目标日"可订"房型。
+    489ban: section.plan-list=套餐 / h2.webc_box_head=套餐名 / dl.planRoom_*=房型。
+    hpdsp: .plan_list=方案卡 / .plan_list-detail_link=可订房型。
     """
+    if detect_provider(cfg) == "hpdsp":
+        return extract_plans_hpdsp(html, cfg, checkin, checkout)
     soup = BeautifulSoup(html, "html.parser")
     target = checkin or cfg.get("checkin", "")
     checkout = checkout or cfg.get("checkout", "")
