@@ -556,7 +556,7 @@ def _js_string_field(text, key):
 
 
 def extract_plans_489pro(html, cfg, checkin=None, checkout=None):
-    """解析 489pro 库存 API：sold_out_f=0 表示有房，price_N 为对应人数价格。"""
+    """解析 489pro 库存 API：aki_num>0 且 sold_out_f=0 才表示有房。"""
     target = _norm_jp_date(checkin or cfg.get("checkin", ""))
     checkout = checkout or cfg.get("checkout", "")
     items = json.loads(html)
@@ -603,6 +603,10 @@ def extract_plans_489pro(html, cfg, checkin=None, checkout=None):
             if price_text and price_text != "0":
                 price = int(price_text)
 
+        # sold_out_f=0 仅表示该方案未关闭销售，不能单独作为有房依据。
+        # 真实日历以 aki_num 显示剩余房间数；只有 >0 才可预订。
+        required_rooms = int(cfg.get("room_count", 1) or 1)
+        bookable = sold_out == "0" and aki_num >= required_rooms and aki_num > 0
         full_name = f"{plan_name} ｜ {room_name}" if plan_name and room_name else (plan_name or room_name)
         raw_bits = [full_name]
         if aki_num > 0:
@@ -610,7 +614,7 @@ def extract_plans_489pro(html, cfg, checkin=None, checkout=None):
         plans.append({
             "name": full_name,
             "price": price,
-            "status": "可订" if sold_out == "0" else "满室/不可订",
+            "status": "可订" if bookable else "满室/不可订",
             "restrictions": [],
             "rooms": aki_num if aki_num > 0 else None,
             "date": target,
