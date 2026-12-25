@@ -2435,3 +2435,60 @@
 [2026-12-25 05:29:46] [旭川JR酒店] 2027-02-13→2027-02-14 本次解析房态 0 条
 [2026-12-25 05:29:46] 无新增可订房间
 [2026-12-25 05:29:46] 快照已更新
+[2026-12-25 06:23:33] webhook 已从环境变量载入（Secret）
+[2026-12-25 06:23:33] 配置来源：云端（4 家酒店）
+[2026-12-25 06:23:33] 本轮共 4 家酒店：定山溪翠山亭酒店（定山渓第一寶亭留 翠山亭）, Y酒店-旭川站前, 旭川JR酒店, 登别温泉乡泷乃家
+[2026-12-25 06:23:33] [定山溪翠山亭酒店（定山渓第一寶亭留 翠山亭）] 监控 4 个入住日期
+[2026-12-25 06:23:34] 打开页面：https://reserve.489ban.net/client/jyozankei/0/plan/search?checkout=2027-01-06&date=2027-01-05&roomCount=1&guests%5B39657%5D%5Badult%5D=2&guests%5B39658%5D%5Badult%5D=0&guests%5B39659%5D%5Bchildren%5D=0&meal_condition=0&searchTagMode=0&priceMin=0&priceMax=99999999
+[2026-12-25 06:23:47] [2027-01-05] 目标日期当前无可订方案（页面明示满室/无房，属正常）
+[2026-12-25 06:23:47] [定山溪翠山亭酒店（定山渓第一寶亭留 翠山亭）] 2027-01-05→2027-01-06 本次解析房态 0 条
+[2026-12-25 06:23:47] 打开页面：https://reserve.489ban.net/client/jyozankei/0/plan/search?checkout=2027-01-07&date=2027-01-06&roomCount=1&guests%5B39657%5D%5Badult%5D=2&guests%5B39658%5D%5Badult%5D=0&guests%5B39659%5D%5Bchildren%5D=0&meal_condition=0&searchTagMode=0&priceMin=0&priceMax=99999999
+[2026-12-25 06:23:59] [2027-01-06] 目标日期当前无可订方案（页面明示满室/无房，属正常）
+[2026-12-25 06:23:59] [定山溪翠山亭酒店（定山渓第一寶亭留 翠山亭）] 2027-01-06→2027-01-07 本次解析房态 0 条
+[2026-12-25 06:24:00] 打开页面：https://reserve.489ban.net/client/jyozankei/0/plan/search?checkout=2027-01-25&date=2027-01-24&roomCount=1&guests%5B39657%5D%5Badult%5D=2&guests%5B39658%5D%5Badult%5D=0&guests%5B39659%5D%5Bchildren%5D=0&meal_condition=0&searchTagMode=0&priceMin=0&priceMax=99999999
+[2026-12-25 06:24:15] [2027-01-24] 目标日期当前无可订方案（页面明示满室/无房，属正常）
+[2026-12-25 06:24:15] [定山溪翠山亭酒店（定山渓第一寶亭留 翠山亭）] 2027-01-24→2027-01-25 本次解析房态 0 条
+[2026-12-25 06:24:16] 打开页面：https://reserve.489ban.net/client/jyozankei/0/plan/search?checkout=2027-01-09&date=2027-01-08&roomCount=1&guests%5B39657%5D%5Badult%5D=2&guests%5B39658%5D%5Badult%5D=0&guests%5B39659%5D%5Bchildren%5D=0&meal_condition=0&searchTagMode=0&priceMin=0&priceMax=99999999
+[2026-12-25 06:24:28] [2027-01-08] 目标日期当前无可订方案（页面明示满室/无房，属正常）
+[2026-12-25 06:24:28] [定山溪翠山亭酒店（定山渓第一寶亭留 翠山亭）] 2027-01-08→2027-01-09 本次解析房态 0 条
+[2026-12-25 06:24:28] [Y酒店-旭川站前] 监控 2 个入住日期
+[2026-12-25 06:24:29] 打开页面：https://www.hpdsp.net/yshotel-asahikawa/hw/hwp3100/hww3101.do?yadNo=367376&dspn=gNNfyMuJI35LfLX_a_RbCTaVPqR8Ecgd0S5NIrRIKTVL0urRh7P-PWZpOEVAlexxxSYJiJutD4idLABW_xkUfQ&screenId=HWW3101&processId=&adultNum=3&child1Num=&child2Num=&child3Num=&child4Num=&child5Num=&roomCrack=200000&stayYear=2027&stayMonth=2&stayDay=6&dateUndecided=0&stayCount=1&pageNum=1&roomSingle=1&roomTwin=1&roomCount=1
+[2026-12-25 06:24:37] [2027-02-06] 目标日期当前无可订方案（页面明示无房/暂停预约，属正常）
+[2026-12-25 06:24:37] [Y酒店-旭川站前] 2027-02-06→2027-02-07 本次解析房态 0 条
+[2026-12-25 06:24:37] 打开页面：https://www.hpdsp.net/yshotel-asahikawa/hw/hwp3100/hww3101.do?yadNo=367376&dspn=gNNfyMuJI35LfLX_a_RbCTaVPqR8Ecgd0S5NIrRIKTVL0urRh7P-PWZpOEVAlexxxSYJiJutD4idLABW_xkUfQ&screenId=HWW3101&processId=&adultNum=3&child1Num=&child2Num=&child3Num=&child4Num=&child5Num=&roomCrack=200000&stayYear=2027&stayMonth=2&stayDay=7&dateUndecided=0&stayCount=1&pageNum=1&roomSingle=1&roomTwin=1&roomCount=1
+[2026-12-25 06:24:45] [2027-02-07] 目标日期当前无可订方案（页面明示无房/暂停预约，属正常）
+[2026-12-25 06:24:45] [Y酒店-旭川站前] 2027-02-07→2027-02-08 本次解析房态 0 条
+[2026-12-25 06:24:45] [旭川JR酒店] 监控 5 个入住日期
+[2026-12-25 06:24:46] 打开页面：https://www.jr-inn.jp/asahikawa/index.html?checkout=2027-02-05&date=2027-02-04&roomCount=1&guests%5B39657%5D%5Badult%5D=3&guests%5B39658%5D%5Badult%5D=0&guests%5B39659%5D%5Bchildren%5D=0&meal_condition=0&searchTagMode=0&priceMin=0&priceMax=99999999
+[2026-12-25 06:24:54] [2027-02-04] 未找到 .plan-list 套餐区块，且页面无非房提示——页面结构可能已变，请复核
+[2026-12-25 06:24:54] [旭川JR酒店] 2027-02-04→2027-02-05 本次解析房态 0 条
+[2026-12-25 06:24:54] 打开页面：https://www.jr-inn.jp/asahikawa/index.html?checkout=2027-02-06&date=2027-02-05&roomCount=1&guests%5B39657%5D%5Badult%5D=3&guests%5B39658%5D%5Badult%5D=0&guests%5B39659%5D%5Bchildren%5D=0&meal_condition=0&searchTagMode=0&priceMin=0&priceMax=99999999
+[2026-12-25 06:25:02] [2027-02-05] 未找到 .plan-list 套餐区块，且页面无非房提示——页面结构可能已变，请复核
+[2026-12-25 06:25:02] [旭川JR酒店] 2027-02-05→2027-02-06 本次解析房态 0 条
+[2026-12-25 06:25:02] 打开页面：https://www.jr-inn.jp/asahikawa/index.html?checkout=2027-02-07&date=2027-02-06&roomCount=1&guests%5B39657%5D%5Badult%5D=3&guests%5B39658%5D%5Badult%5D=0&guests%5B39659%5D%5Bchildren%5D=0&meal_condition=0&searchTagMode=0&priceMin=0&priceMax=99999999
+[2026-12-25 06:25:10] [2027-02-06] 未找到 .plan-list 套餐区块，且页面无非房提示——页面结构可能已变，请复核
+[2026-12-25 06:25:10] [旭川JR酒店] 2027-02-06→2027-02-07 本次解析房态 0 条
+[2026-12-25 06:25:11] 打开页面：https://www.jr-inn.jp/asahikawa/index.html?checkout=2027-02-13&date=2027-02-12&roomCount=1&guests%5B39657%5D%5Badult%5D=3&guests%5B39658%5D%5Badult%5D=0&guests%5B39659%5D%5Bchildren%5D=0&meal_condition=0&searchTagMode=0&priceMin=0&priceMax=99999999
+[2026-12-25 06:25:18] [2027-02-12] 未找到 .plan-list 套餐区块，且页面无非房提示——页面结构可能已变，请复核
+[2026-12-25 06:25:18] [旭川JR酒店] 2027-02-12→2027-02-13 本次解析房态 0 条
+[2026-12-25 06:25:19] 打开页面：https://www.jr-inn.jp/asahikawa/index.html?checkout=2027-02-14&date=2027-02-13&roomCount=1&guests%5B39657%5D%5Badult%5D=3&guests%5B39658%5D%5Badult%5D=0&guests%5B39659%5D%5Bchildren%5D=0&meal_condition=0&searchTagMode=0&priceMin=0&priceMax=99999999
+[2026-12-25 06:25:27] [2027-02-13] 未找到 .plan-list 套餐区块，且页面无非房提示——页面结构可能已变，请复核
+[2026-12-25 06:25:27] [旭川JR酒店] 2027-02-13→2027-02-14 本次解析房态 0 条
+[2026-12-25 06:25:27] [登别温泉乡泷乃家] 监控 5 个入住日期
+[2026-12-25 06:25:27] 打开页面：https://www.489pro.com/asp/489/menu.asp?id=01100619&lan=JPN&list=YES&ty=ser&m_menu=1&s_n=0&s_r=0&dt=3?checkout=2027-02-05&date=2027-02-04&roomCount=1&guests%5B39657%5D%5Badult%5D=2&guests%5B39658%5D%5Badult%5D=0&guests%5B39659%5D%5Bchildren%5D=0&meal_condition=0&searchTagMode=0&priceMin=0&priceMax=99999999
+[2026-12-25 06:25:37] [2027-02-04] 未找到 .plan-list 套餐区块，且页面无非房提示——页面结构可能已变，请复核
+[2026-12-25 06:25:37] [登别温泉乡泷乃家] 2027-02-04→2027-02-05 本次解析房态 0 条
+[2026-12-25 06:25:37] 打开页面：https://www.489pro.com/asp/489/menu.asp?id=01100619&lan=JPN&list=YES&ty=ser&m_menu=1&s_n=0&s_r=0&dt=3?checkout=2027-02-06&date=2027-02-05&roomCount=1&guests%5B39657%5D%5Badult%5D=2&guests%5B39658%5D%5Badult%5D=0&guests%5B39659%5D%5Bchildren%5D=0&meal_condition=0&searchTagMode=0&priceMin=0&priceMax=99999999
+[2026-12-25 06:25:47] [2027-02-05] 未找到 .plan-list 套餐区块，且页面无非房提示——页面结构可能已变，请复核
+[2026-12-25 06:25:47] [登别温泉乡泷乃家] 2027-02-05→2027-02-06 本次解析房态 0 条
+[2026-12-25 06:25:47] 打开页面：https://www.489pro.com/asp/489/menu.asp?id=01100619&lan=JPN&list=YES&ty=ser&m_menu=1&s_n=0&s_r=0&dt=3?checkout=2027-02-07&date=2027-02-06&roomCount=1&guests%5B39657%5D%5Badult%5D=2&guests%5B39658%5D%5Badult%5D=0&guests%5B39659%5D%5Bchildren%5D=0&meal_condition=0&searchTagMode=0&priceMin=0&priceMax=99999999
+[2026-12-25 06:25:57] [2027-02-06] 未找到 .plan-list 套餐区块，且页面无非房提示——页面结构可能已变，请复核
+[2026-12-25 06:25:57] [登别温泉乡泷乃家] 2027-02-06→2027-02-07 本次解析房态 0 条
+[2026-12-25 06:25:57] 打开页面：https://www.489pro.com/asp/489/menu.asp?id=01100619&lan=JPN&list=YES&ty=ser&m_menu=1&s_n=0&s_r=0&dt=3?checkout=2027-02-08&date=2027-02-07&roomCount=1&guests%5B39657%5D%5Badult%5D=2&guests%5B39658%5D%5Badult%5D=0&guests%5B39659%5D%5Bchildren%5D=0&meal_condition=0&searchTagMode=0&priceMin=0&priceMax=99999999
+[2026-12-25 06:26:07] [2027-02-07] 未找到 .plan-list 套餐区块，且页面无非房提示——页面结构可能已变，请复核
+[2026-12-25 06:26:07] [登别温泉乡泷乃家] 2027-02-07→2027-02-08 本次解析房态 0 条
+[2026-12-25 06:26:07] 打开页面：https://www.489pro.com/asp/489/menu.asp?id=01100619&lan=JPN&list=YES&ty=ser&m_menu=1&s_n=0&s_r=0&dt=3?checkout=2027-02-09&date=2027-02-08&roomCount=1&guests%5B39657%5D%5Badult%5D=2&guests%5B39658%5D%5Badult%5D=0&guests%5B39659%5D%5Bchildren%5D=0&meal_condition=0&searchTagMode=0&priceMin=0&priceMax=99999999
+[2026-12-25 06:26:17] [2027-02-08] 未找到 .plan-list 套餐区块，且页面无非房提示——页面结构可能已变，请复核
+[2026-12-25 06:26:17] [登别温泉乡泷乃家] 2027-02-08→2027-02-09 本次解析房态 0 条
+[2026-12-25 06:26:17] 无新增可订房间
+[2026-12-25 06:26:17] 快照已更新
