@@ -151,7 +151,60 @@ def detect_provider(cfg):
     base = str(cfg.get("base_url", ""))
     if "hpdsp.net" in base:
         return "hpdsp"
+    if "489pro.com" in base:
+        return "489pro"
+    if "jr-inn.jp" in base:
+        return "tripla"
     return "489ban"
+
+
+def _guest_counts(cfg):
+    """返回 (成人数, 儿童数)，兼容配置中的多房间 guests 结构。"""
+    adult = 0
+    children = 0
+    for val in (cfg.get("guests", {}) or {}).values() if isinstance(cfg.get("guests", {}), dict) else []:
+        if not isinstance(val, dict):
+            continue
+        adult += int(val.get("adult", 0) or 0)
+        children += int(val.get("children", 0) or 0)
+    return adult, children
+
+
+def _norm_jp_date(value):
+    """把 2027/2/4 或 2027-02-04 统一成 2027-02-04。"""
+    parts = [int(x) for x in re.split(r"[-/]", str(value).strip()) if x != ""]
+    if len(parts) != 3:
+        return str(value).strip()
+    return f"{parts[0]:04d}-{parts[1]:02d}-{parts[2]:02d}"
+
+
+def _build_tripla_url(cfg, checkin, checkout):
+    """JR Inn 使用 Tripla 组件；直接拼结果页 URL，避免官网首页被误当搜索页。"""
+    adult, children = _guest_counts(cfg)
+    ci = checkin.replace("-", "/")
+    co = checkout.replace("-", "/")
+    rooms = json.dumps([{
+        "adults": adult,
+        "children": children,
+        "checkinDate": ci,
+        "checkoutDate": co,
+    }], ensure_ascii=False, separators=(",", ":"))
+    params = {
+        "code": cfg.get("tripla_code") or "eb4ee00b-57a1-40da-b5ea-76f005b3199c",
+        "adults": str(adult),
+        "room_count": str(cfg.get("room_count", 1)),
+        "type": "plan",
+        "checkin": ci,
+        "checkout": co,
+        "order": "price_low_to_high",
+        "is_including_occupied": "false",
+        "is_day_use": "false",
+        "rooms": rooms,
+        "parentUrl": "https://www.jr-inn.jp",
+        "parentPathname": "/asahikawa/",
+        "uri": "https://concierge.tripla.ai/book",
+    }
+    return "https://bw3.pages.dev/booking/result?" + urlencode(params)
 
 
 def _build_hpdsp_url(cfg, checkin, checkout):
@@ -198,8 +251,14 @@ def build_url(cfg, checkin=None, checkout=None):
     """根据预订系统自动拼出搜索 URL。"""
     checkin = checkin or cfg["checkin"]
     checkout = checkout or cfg["checkout"]
-    if detect_provider(cfg) == "hpdsp":
+    provider = detect_provider(cfg)
+    if provider == "hpdsp":
         return _build_hpdsp_url(cfg, checkin, checkout)
+    if provider == "tripla":
+        return _build_tripla_url(cfg, checkin, checkout)
+    if provider == "489pro":
+        # 489pro 的日期查询通过库存 API 完成，这里只保留干净的原预订页 URL。
+        return cfg["base_url"]
     guests = cfg.get("guests", {})
     parts = []
     for key, val in guests.items():
@@ -219,8 +278,77 @@ def build_url(cfg, checkin=None, checkout=None):
 # ---------------------------------------------------------------------------
 # 抓取：用 Playwright 打开页面，拿到渲染后的 HTML 和纯文本
 # ---------------------------------------------------------------------------
-def fetch_page(url, cfg):
+def _fetch_489pro(cfg, checkin, checkout):
+    """489pro 房态在库存 API 中；按方案逐个查询，返回 JSON 文本供解析。"""
     from playwright.sync_api import sync_playwright
+
+    adult, _ = _guest_counts(cfg)
+    plan_ids = cfg.get("plan_ids") or [1, 2, 3, 8, 4, 5]
+    ci = checkin.replace("-", "/")
+    co = checkout.replace("-", "/")
+    api = "https://www2.489pro.com/www1/api/ypro/v2plus/ypro_stocksearch_api.asp"
+    results = []
+    log(f"489pro 开始查询 {len(plan_ids)} 个方案：{checkin}→{checkout}")
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        context = browser.new_context(
+            locale=cfg.get("locale", "ja-JP"),
+            user_agent=(
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                "(HTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+            ),
+        )
+        page = context.new_page()
+        for plan_id in plan_ids:
+            params = {
+                "id": "01100619",
+                "planId": str(plan_id),
+                "startDate": ci,
+                "endDate": co,
+                "iflg": "1",
+                "ty": "ser",
+                "lan": "JPN",
+                "user_num": str(adult),
+                "haku_num": str(adult),
+                "heya_num": str(cfg.get("room_count", 1)),
+            }
+            last_error = None
+            for attempt in range(3):
+                try:
+                    response = page.goto(
+                        api + "?" + urlencode(params),
+                        wait_until="domcontentloaded",
+                        timeout=cfg.get("page_timeout_ms", 60000),
+                    )
+                    if response is None or response.status != 200:
+                        status = response.status if response is not None else "None"
+                        raise RuntimeError(f"489pro 库存 API 返回异常：方案 {plan_id}，HTTP {status}")
+                    raw = response.body().decode("utf-8", errors="replace")
+                    if "getStockData" not in raw or '"aki"' not in raw:
+                        raise RuntimeError(f"489pro 库存 API 响应结构异常：方案 {plan_id}")
+                    results.append({"plan_id": str(plan_id), "raw": raw})
+                    last_error = None
+                    break
+                except Exception as e:
+                    last_error = e
+                    if attempt < 2:
+                        log(f"489pro 方案 {plan_id} 第 {attempt + 1} 次请求失败，重试：{type(e).__name__}")
+            if last_error is not None:
+                raise last_error
+        browser.close()
+    log(f"489pro 查询完成：{len(results)} 个方案")
+    return json.dumps(results, ensure_ascii=False)
+
+
+def fetch_page(url, cfg, checkin=None, checkout=None):
+    from playwright.sync_api import sync_playwright
+
+    if detect_provider(cfg) == "489pro":
+        checkin = checkin or cfg.get("checkin", "")
+        checkout = checkout or cfg.get("checkout", "")
+        if not checkin or not checkout:
+            raise ValueError("489pro 抓取缺少入住/离店日期")
+        return _fetch_489pro(cfg, checkin, checkout)
 
     html = ""
     with sync_playwright() as p:
@@ -352,13 +480,160 @@ def extract_plans_hpdsp(html, cfg, checkin=None, checkout=None):
     return plans
 
 
+def extract_plans_tripla(html, cfg, checkin=None, checkout=None):
+    """解析 Tripla 结果页：h2[data-testid=plan-card] 为方案，book-button 为可订房型。"""
+    soup = BeautifulSoup(html, "html.parser")
+    target = checkin or cfg.get("checkin", "")
+    checkout = checkout or cfg.get("checkout", "")
+    page_text = soup.get_text(" ", strip=True)
+    if "空室が見つかりませんでした" in page_text:
+        log(f"[{target}] 目标日期当前无可订方案（Tripla 明确返回无房）")
+        return []
+
+    headings = soup.select('h2[data-testid="plan-card"]')
+    if not headings:
+        log(f"[{target}] 未找到 Tripla plan-card，且页面无明确无房提示——页面结构可能已变，请复核")
+        return []
+
+    plans = []
+    for heading in headings:
+        plan_name = heading.get_text(" ", strip=True)
+        plan_box = heading.parent.parent if heading.parent else heading
+        room_cards = plan_box.select(".grid.gap-3")
+        if not room_cards:
+            # 兼容 Tailwind 类名变化：从预订按钮向上找包含房型标题的最近容器。
+            room_cards = []
+            for button in plan_box.select('[data-testid="book-button"]'):
+                cur = button
+                while cur is not None and not cur.select_one("h3"):
+                    cur = cur.parent
+                if cur is not None:
+                    room_cards.append(cur)
+        for room_card in room_cards:
+            button = room_card.select_one('[data-testid="book-button"]')
+            if button is None or button.get("data-p-disabled", "false") == "true":
+                continue
+            room_name_node = room_card.select_one("h3")
+            room_name = room_name_node.get_text(" ", strip=True) if room_name_node else room_card.get_text(" ", strip=True)[:80]
+            price_node = room_card.select_one(".rate-row__price")
+            price = None
+            if price_node:
+                price_text = price_node.get_text(" ", strip=True)
+                # 只接受日元价格，避免 Tripla 按访客地区显示美元时被误报成人民币/日元。
+                if "円" in price_text or "¥" in price_text or "JPY" in price_text:
+                    m = re.search(r"([0-9][0-9,]*(?:\.[0-9]+)?)", price_text)
+                    if m:
+                        price = int(float(m.group(1).replace(",", "")))
+            left_node = room_card.select_one(".room-left-tag")
+            rooms = None
+            if left_node:
+                m = re.search(r"残り\s*([0-9]+)\s*部屋", left_node.get_text(" ", strip=True))
+                if m:
+                    rooms = int(m.group(1))
+            full_name = f"{plan_name} ｜ {room_name}" if plan_name else room_name
+            raw_bits = [full_name]
+            if rooms is not None:
+                raw_bits.append(f"剩{rooms}室")
+            plans.append({
+                "name": full_name,
+                "price": price,
+                "status": "可订",
+                "restrictions": [],
+                "rooms": rooms,
+                "date": target,
+                "checkout": checkout,
+                "raw": " | ".join(raw_bits),
+            })
+    return plans
+
+
+def _js_string_field(text, key):
+    """从 489pro 的 JS 对象字面量中提取单引号字符串字段。"""
+    m = re.search(r'"' + re.escape(key) + r'"\s*:\s*\'((?:\\.|[^\'])*)\'', text, re.S)
+    if not m:
+        return ""
+    return m.group(1).replace("\\'", "'").replace("\\\\", "\\")
+
+
+def extract_plans_489pro(html, cfg, checkin=None, checkout=None):
+    """解析 489pro 库存 API：sold_out_f=0 表示有房，price_N 为对应人数价格。"""
+    target = _norm_jp_date(checkin or cfg.get("checkin", ""))
+    checkout = checkout or cfg.get("checkout", "")
+    items = json.loads(html)
+    adult, _ = _guest_counts(cfg)
+    price_key = f"price_{adult}" if 1 <= adult <= 10 else "price_2"
+    plans = []
+    for item in items:
+        raw = item.get("raw", "")
+        plan_name = _js_string_field(raw, "plan_name")
+        room_name = _js_string_field(raw, "room_name")
+        if not plan_name and not room_name:
+            raise RuntimeError(f"489pro 方案 {item.get('plan_id')} 响应缺少方案/房型名称")
+
+        aki_block = re.search(r'"aki"\s*:\s*\[(.*?)\]\s*\}', raw, re.S)
+        if not aki_block:
+            raise RuntimeError(f"489pro 方案 {item.get('plan_id')} 响应缺少 aki 房态数组")
+        aki_entry = None
+        for entry in re.finditer(r"\{[^{}]*\}", aki_block.group(1), re.S):
+            date = _norm_jp_date(_js_string_field(entry.group(0), "aki_date"))
+            if date == target:
+                aki_entry = entry.group(0)
+                break
+        if aki_entry is None:
+            raise RuntimeError(f"489pro 方案 {item.get('plan_id')} 响应中没有目标日期 {target}")
+
+        sold_out = _js_string_field(aki_entry, "sold_out_f")
+        aki_num_text = _js_string_field(aki_entry, "aki_num") or "0"
+        try:
+            aki_num = int(aki_num_text)
+        except ValueError:
+            aki_num = 0
+
+        prices_block = re.search(r'"prices"\s*:\s*\[(.*?)\]\s*\}', raw, re.S)
+        price_entry = ""
+        if prices_block:
+            for entry in re.finditer(r"\{[^{}]*\}", prices_block.group(1), re.S):
+                date = _norm_jp_date(_js_string_field(entry.group(0), "price_date"))
+                if date == target:
+                    price_entry = entry.group(0)
+                    break
+        price = None
+        if price_entry:
+            price_text = _js_string_field(price_entry, price_key)
+            if price_text and price_text != "0":
+                price = int(price_text)
+
+        full_name = f"{plan_name} ｜ {room_name}" if plan_name and room_name else (plan_name or room_name)
+        raw_bits = [full_name]
+        if aki_num > 0:
+            raw_bits.append(f"剩{aki_num}室")
+        plans.append({
+            "name": full_name,
+            "price": price,
+            "status": "可订" if sold_out == "0" else "满室/不可订",
+            "restrictions": [],
+            "rooms": aki_num if aki_num > 0 else None,
+            "date": target,
+            "checkout": checkout,
+            "raw": " | ".join(raw_bits),
+        })
+    return plans
+
+
 def extract_plans(html, cfg, checkin=None, checkout=None):
     """
     489ban: section.plan-list=套餐 / h2.webc_box_head=套餐名 / dl.planRoom_*=房型。
     hpdsp: .plan_list=方案卡 / .plan_list-detail_link=可订房型。
+    tripla: plan-card + book-button。
+    489pro: 库存 API 的 aki.sold_out_f。
     """
-    if detect_provider(cfg) == "hpdsp":
+    provider = detect_provider(cfg)
+    if provider == "hpdsp":
         return extract_plans_hpdsp(html, cfg, checkin, checkout)
+    if provider == "tripla":
+        return extract_plans_tripla(html, cfg, checkin, checkout)
+    if provider == "489pro":
+        return extract_plans_489pro(html, cfg, checkin, checkout)
     soup = BeautifulSoup(html, "html.parser")
     target = checkin or cfg.get("checkin", "")
     checkout = checkout or cfg.get("checkout", "")
@@ -527,7 +802,7 @@ def run_probe(cfg):
     hotel = hotels[0]
     checkin, checkout = get_stays(hotel)[0]
     url = build_url(hotel, checkin, checkout)
-    html = fetch_page(url, hotel)
+    html = fetch_page(url, hotel, checkin, checkout)
     text = html_to_text(html)
     PROBE_HTML.write_text(html, encoding="utf-8")
     PROBE_TEXT.write_text(text, encoding="utf-8")
@@ -567,7 +842,7 @@ def run_once(cfg):
             # 单个日期抓取失败不能拖垮整轮：记录异常并跳过该日期，保留上次快照
             try:
                 url = build_url(hotel, checkin, checkout)
-                html = fetch_page(url, hotel)
+                html = fetch_page(url, hotel, checkin, checkout)
                 plans = extract_plans(html, hotel, checkin, checkout)
                 log(f"[{hotel.get('hotel_name', hid)}] {checkin}→{checkout} 本次解析房态 {len(plans)} 条")
 
