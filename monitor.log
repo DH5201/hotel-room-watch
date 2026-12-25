@@ -3166,3 +3166,60 @@
 [2026-12-25 15:30:51] [登别温泉乡泷乃家] 2027-02-08→2027-02-09 本次解析房态 6 条
 [2026-12-25 15:30:51] 无新增可订房间
 [2026-12-25 15:30:51] 快照已更新
+[2026-12-25 16:13:06] webhook 已从环境变量载入（Secret）
+[2026-12-25 16:13:06] 配置来源：云端（4 家酒店）
+[2026-12-25 16:13:06] 本轮共 4 家酒店：定山溪翠山亭酒店（定山渓第一寶亭留 翠山亭）, Y酒店-旭川站前, 旭川JR酒店, 登别温泉乡泷乃家
+[2026-12-25 16:13:06] [定山溪翠山亭酒店（定山渓第一寶亭留 翠山亭）] 监控 4 个入住日期
+[2026-12-25 16:13:07] 打开页面：https://reserve.489ban.net/client/jyozankei/0/plan/search?checkout=2027-01-06&date=2027-01-05&roomCount=1&guests%5B39657%5D%5Badult%5D=2&guests%5B39658%5D%5Badult%5D=0&guests%5B39659%5D%5Bchildren%5D=0&meal_condition=0&searchTagMode=0&priceMin=0&priceMax=99999999
+[2026-12-25 16:13:19] [2027-01-05] 目标日期当前无可订方案（页面明示满室/无房，属正常）
+[2026-12-25 16:13:19] [定山溪翠山亭酒店（定山渓第一寶亭留 翠山亭）] 2027-01-05→2027-01-06 本次解析房态 0 条
+[2026-12-25 16:13:20] 打开页面：https://reserve.489ban.net/client/jyozankei/0/plan/search?checkout=2027-01-07&date=2027-01-06&roomCount=1&guests%5B39657%5D%5Badult%5D=2&guests%5B39658%5D%5Badult%5D=0&guests%5B39659%5D%5Bchildren%5D=0&meal_condition=0&searchTagMode=0&priceMin=0&priceMax=99999999
+[2026-12-25 16:13:33] [2027-01-06] 目标日期当前无可订方案（页面明示满室/无房，属正常）
+[2026-12-25 16:13:33] [定山溪翠山亭酒店（定山渓第一寶亭留 翠山亭）] 2027-01-06→2027-01-07 本次解析房态 0 条
+[2026-12-25 16:13:33] 打开页面：https://reserve.489ban.net/client/jyozankei/0/plan/search?checkout=2027-01-25&date=2027-01-24&roomCount=1&guests%5B39657%5D%5Badult%5D=2&guests%5B39658%5D%5Badult%5D=0&guests%5B39659%5D%5Bchildren%5D=0&meal_condition=0&searchTagMode=0&priceMin=0&priceMax=99999999
+[2026-12-25 16:13:45] [2027-01-24] 目标日期当前无可订方案（页面明示满室/无房，属正常）
+[2026-12-25 16:13:45] [定山溪翠山亭酒店（定山渓第一寶亭留 翠山亭）] 2027-01-24→2027-01-25 本次解析房态 0 条
+[2026-12-25 16:13:46] 打开页面：https://reserve.489ban.net/client/jyozankei/0/plan/search?checkout=2027-01-09&date=2027-01-08&roomCount=1&guests%5B39657%5D%5Badult%5D=2&guests%5B39658%5D%5Badult%5D=0&guests%5B39659%5D%5Bchildren%5D=0&meal_condition=0&searchTagMode=0&priceMin=0&priceMax=99999999
+[2026-12-25 16:13:58] [2027-01-08] 目标日期当前无可订方案（页面明示满室/无房，属正常）
+[2026-12-25 16:13:58] [定山溪翠山亭酒店（定山渓第一寶亭留 翠山亭）] 2027-01-08→2027-01-09 本次解析房态 0 条
+[2026-12-25 16:13:58] [Y酒店-旭川站前] 监控 2 个入住日期
+[2026-12-25 16:13:58] 打开页面：https://www.hpdsp.net/yshotel-asahikawa/hw/hwp3100/hww3101.do?yadNo=367376&dspn=gNNfyMuJI35LfLX_a_RbCTaVPqR8Ecgd0S5NIrRIKTVL0urRh7P-PWZpOEVAlexxxSYJiJutD4idLABW_xkUfQ&screenId=HWW3101&processId=&adultNum=3&child1Num=&child2Num=&child3Num=&child4Num=&child5Num=&roomCrack=200000&stayYear=2027&stayMonth=2&stayDay=6&dateUndecided=0&stayCount=1&pageNum=1&roomSingle=1&roomTwin=1&roomCount=1
+[2026-12-25 16:14:07] [2027-02-06] 目标日期当前无可订方案（页面明示无房/暂停预约，属正常）
+[2026-12-25 16:14:07] [Y酒店-旭川站前] 2027-02-06→2027-02-07 本次解析房态 0 条
+[2026-12-25 16:14:07] 打开页面：https://www.hpdsp.net/yshotel-asahikawa/hw/hwp3100/hww3101.do?yadNo=367376&dspn=gNNfyMuJI35LfLX_a_RbCTaVPqR8Ecgd0S5NIrRIKTVL0urRh7P-PWZpOEVAlexxxSYJiJutD4idLABW_xkUfQ&screenId=HWW3101&processId=&adultNum=3&child1Num=&child2Num=&child3Num=&child4Num=&child5Num=&roomCrack=200000&stayYear=2027&stayMonth=2&stayDay=7&dateUndecided=0&stayCount=1&pageNum=1&roomSingle=1&roomTwin=1&roomCount=1
+[2026-12-25 16:14:15] [2027-02-07] 目标日期当前无可订方案（页面明示无房/暂停预约，属正常）
+[2026-12-25 16:14:15] [Y酒店-旭川站前] 2027-02-07→2027-02-08 本次解析房态 0 条
+[2026-12-25 16:14:15] [旭川JR酒店] 监控 5 个入住日期
+[2026-12-25 16:14:16] 打开页面：https://bw3.pages.dev/booking/result?code=eb4ee00b-57a1-40da-b5ea-76f005b3199c&adults=3&room_count=1&type=plan&checkin=2027%2F02%2F04&checkout=2027%2F02%2F05&order=price_low_to_high&is_including_occupied=false&is_day_use=false&rooms=%5B%7B%22adults%22%3A3%2C%22children%22%3A0%2C%22checkinDate%22%3A%222027%2F02%2F04%22%2C%22checkoutDate%22%3A%222027%2F02%2F05%22%7D%5D&parentUrl=https%3A%2F%2Fwww.jr-inn.jp&parentPathname=%2Fasahikawa%2F&uri=https%3A%2F%2Fconcierge.tripla.ai%2Fbook
+[2026-12-25 16:14:42] [2027-02-04] 目标日期当前无可订方案（Tripla 明确返回无房）
+[2026-12-25 16:14:42] [旭川JR酒店] 2027-02-04→2027-02-05 本次解析房态 0 条
+[2026-12-25 16:14:43] 打开页面：https://bw3.pages.dev/booking/result?code=eb4ee00b-57a1-40da-b5ea-76f005b3199c&adults=3&room_count=1&type=plan&checkin=2027%2F02%2F05&checkout=2027%2F02%2F06&order=price_low_to_high&is_including_occupied=false&is_day_use=false&rooms=%5B%7B%22adults%22%3A3%2C%22children%22%3A0%2C%22checkinDate%22%3A%222027%2F02%2F05%22%2C%22checkoutDate%22%3A%222027%2F02%2F06%22%7D%5D&parentUrl=https%3A%2F%2Fwww.jr-inn.jp&parentPathname=%2Fasahikawa%2F&uri=https%3A%2F%2Fconcierge.tripla.ai%2Fbook
+[2026-12-25 16:15:09] [2027-02-05] 目标日期当前无可订方案（Tripla 明确返回无房）
+[2026-12-25 16:15:09] [旭川JR酒店] 2027-02-05→2027-02-06 本次解析房态 0 条
+[2026-12-25 16:15:09] 打开页面：https://bw3.pages.dev/booking/result?code=eb4ee00b-57a1-40da-b5ea-76f005b3199c&adults=3&room_count=1&type=plan&checkin=2027%2F02%2F06&checkout=2027%2F02%2F07&order=price_low_to_high&is_including_occupied=false&is_day_use=false&rooms=%5B%7B%22adults%22%3A3%2C%22children%22%3A0%2C%22checkinDate%22%3A%222027%2F02%2F06%22%2C%22checkoutDate%22%3A%222027%2F02%2F07%22%7D%5D&parentUrl=https%3A%2F%2Fwww.jr-inn.jp&parentPathname=%2Fasahikawa%2F&uri=https%3A%2F%2Fconcierge.tripla.ai%2Fbook
+[2026-12-25 16:15:34] [2027-02-06] 目标日期当前无可订方案（Tripla 明确返回无房）
+[2026-12-25 16:15:34] [旭川JR酒店] 2027-02-06→2027-02-07 本次解析房态 0 条
+[2026-12-25 16:15:34] 打开页面：https://bw3.pages.dev/booking/result?code=eb4ee00b-57a1-40da-b5ea-76f005b3199c&adults=3&room_count=1&type=plan&checkin=2027%2F02%2F12&checkout=2027%2F02%2F13&order=price_low_to_high&is_including_occupied=false&is_day_use=false&rooms=%5B%7B%22adults%22%3A3%2C%22children%22%3A0%2C%22checkinDate%22%3A%222027%2F02%2F12%22%2C%22checkoutDate%22%3A%222027%2F02%2F13%22%7D%5D&parentUrl=https%3A%2F%2Fwww.jr-inn.jp&parentPathname=%2Fasahikawa%2F&uri=https%3A%2F%2Fconcierge.tripla.ai%2Fbook
+[2026-12-25 16:15:58] [2027-02-12] 目标日期当前无可订方案（Tripla 明确返回无房）
+[2026-12-25 16:15:58] [旭川JR酒店] 2027-02-12→2027-02-13 本次解析房态 0 条
+[2026-12-25 16:15:58] 打开页面：https://bw3.pages.dev/booking/result?code=eb4ee00b-57a1-40da-b5ea-76f005b3199c&adults=3&room_count=1&type=plan&checkin=2027%2F02%2F13&checkout=2027%2F02%2F14&order=price_low_to_high&is_including_occupied=false&is_day_use=false&rooms=%5B%7B%22adults%22%3A3%2C%22children%22%3A0%2C%22checkinDate%22%3A%222027%2F02%2F13%22%2C%22checkoutDate%22%3A%222027%2F02%2F14%22%7D%5D&parentUrl=https%3A%2F%2Fwww.jr-inn.jp&parentPathname=%2Fasahikawa%2F&uri=https%3A%2F%2Fconcierge.tripla.ai%2Fbook
+[2026-12-25 16:16:23] [2027-02-13] 目标日期当前无可订方案（Tripla 明确返回无房）
+[2026-12-25 16:16:23] [旭川JR酒店] 2027-02-13→2027-02-14 本次解析房态 0 条
+[2026-12-25 16:16:23] [登别温泉乡泷乃家] 监控 5 个入住日期
+[2026-12-25 16:16:23] 489pro 开始查询 6 个方案：2027-02-04→2027-02-05
+[2026-12-25 16:16:26] 489pro 查询完成：6 个方案
+[2026-12-25 16:16:26] [登别温泉乡泷乃家] 2027-02-04→2027-02-05 本次解析房态 6 条
+[2026-12-25 16:16:26] 489pro 开始查询 6 个方案：2027-02-05→2027-02-06
+[2026-12-25 16:16:28] 489pro 查询完成：6 个方案
+[2026-12-25 16:16:28] [登别温泉乡泷乃家] 2027-02-05→2027-02-06 本次解析房态 6 条
+[2026-12-25 16:16:28] 489pro 开始查询 6 个方案：2027-02-06→2027-02-07
+[2026-12-25 16:16:31] 489pro 查询完成：6 个方案
+[2026-12-25 16:16:31] [登别温泉乡泷乃家] 2027-02-06→2027-02-07 本次解析房态 6 条
+[2026-12-25 16:16:31] 489pro 开始查询 6 个方案：2027-02-07→2027-02-08
+[2026-12-25 16:16:33] 489pro 查询完成：6 个方案
+[2026-12-25 16:16:33] [登别温泉乡泷乃家] 2027-02-07→2027-02-08 本次解析房态 6 条
+[2026-12-25 16:16:33] 489pro 开始查询 6 个方案：2027-02-08→2027-02-09
+[2026-12-25 16:16:35] 489pro 查询完成：6 个方案
+[2026-12-25 16:16:35] [登别温泉乡泷乃家] 2027-02-08→2027-02-09 本次解析房态 6 条
+[2026-12-25 16:16:35] 无新增可订房间
+[2026-12-25 16:16:35] 快照已更新
